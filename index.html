@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeadFinder | Central de Prospecção Comercial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon"><i class="bi bi-compass-fill"></i></div>
+      <div>
+        <h1>LeadFinder</h1>
+        <small>Central de prospecção e inteligência comercial</small>
+      </div>
+    </div>
+    <div class="header-badge">
+      <span class="badge-dot"></span>
+      <span>V4.2 · Enriquecimento &amp; Auditoria em Lote</span>
+    </div>
+  </header>
+
+  <main>
+    <nav id="nav">
+      <button data-tab="leads" class="active"><i class="bi bi-people"></i> Base de Leads</button>
+      <button data-tab="search"><i class="bi bi-search"></i> Nova Pesquisa</button>
+      <button data-tab="pipeline"><i class="bi bi-kanban"></i> Funil Comercial</button>
+      <button data-tab="settings"><i class="bi bi-sliders"></i> Integrações &amp; Cota</button>
+    </nav>
+
+    <div class="stats" id="stats"></div>
+
+    <!-- ABA 1: BASE DE LEADS -->
+    <section id="leads" class="panel">
+      <div class="top">
+        <div>
+          <h2>Base de oportunidades</h2>
+          <p class="muted">Selecione leads para auditar sites/Linktrees em lote, extrair WhatsApp e gerar mensagens personalizadas.</p>
+        </div>
+        <button id="add"><i class="bi bi-plus-lg"></i> Novo lead</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input id="filter" placeholder="Buscar por nome, cidade ou especialidade...">
+        </div>
+        <select id="typeFilter">
+          <option value="">Todos os tipos</option>
+          <option>Sem site identificado</option>
+          <option>Site com melhorias</option>
+          <option>A verificar</option>
+        </select>
+        <select id="statusFilter">
+          <option value="">Todos os status</option>
+        </select>
+        <button class="secondary" id="import"><i class="bi bi-file-earmark-spreadsheet"></i> Importar Excel / CSV / JSON</button>
+        <button class="secondary" id="exportExcel"><i class="bi bi-file-earmark-excel"></i> Exportar Excel</button>
+        <button class="secondary" id="export"><i class="bi bi-download"></i> JSON</button>
+        <input type="file" id="file" accept=".xlsx,.xls,.csv,.json" hidden>
+      </div>
+
+      <!-- BARRA DE AÇÕES EM LOTE -->
+      <div id="bulkBar" class="notice hidden" style="justify-content:space-between;align-items:center;margin:10px 0">
+        <div>
+          <i class="bi bi-check2-square"></i>
+          <strong id="selectedCount">0 selecionado(s)</strong>
+        </div>
+        <div class="toolbar" style="margin:0">
+          <button type="button" id="bulkAuditBtn"><i class="bi bi-cpu"></i> Auditar &amp; Extrair Contatos</button>
+          <button type="button" class="secondary" id="bulkAuthorizeBtn"><i class="bi bi-whatsapp"></i> Autorizar Contato</button>
+          <button type="button" class="danger" id="bulkDeleteBtn"><i class="bi bi-trash"></i> Excluir</button>
+        </div>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36px"><input type="checkbox" id="selectAll" title="Selecionar todos" style="width:auto;margin:0"></th>
+              <th class="sortable" data-sort="name">Profissional / Empresa <i class="bi bi-arrow-down-up"></i></th>
+              <th class="sortable" data-sort="type">Oportunidade <i class="bi bi-arrow-down-up"></i></th>
+              <th class="sortable" data-sort="score">Nota <i class="bi bi-arrow-down-up"></i></th>
+              <th class="sortable" data-sort="status">Status <i class="bi bi-arrow-down-up"></i></th>
+              <th>Atalhos &amp; Ações</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ABA 2: NOVA PESQUISA -->
+    <section id="search" class="panel hidden">
+      <div class="top">
+        <div>
+          <h2>Nova pesquisa de prospecção</h2>
+          <p class="muted">Busque empresas e profissionais reais via SerpApi com fallback automático para Serper.dev.</p>
+        </div>
+      </div>
+
+      <form id="searchForm">
+        <div class="fields">
+          <label>Segmento / Nicho
+            <input name="segment" value="Psicologia" placeholder="Ex: Odontologia, Arquitetura..." required>
+          </label>
+          <label>Cidade / Região
+            <input name="city" value="Rio de Janeiro" placeholder="Ex: São Paulo, Curitiba..." required>
+          </label>
+          <label>Limite de resultados
+            <input name="limit" type="number" min="1" max="100" value="10" required>
+          </label>
+          <label>Fonte de dados
+            <select name="source">
+              <option>Todas as fontes</option>
+              <option>Google Maps</option>
+              <option>Google patrocinados</option>
+              <option>Instagram público</option>
+            </select>
+          </label>
+          <label>Filtro de oportunidade
+            <select name="type">
+              <option>Todos</option>
+              <option>Sem site identificado</option>
+              <option>Site com melhorias</option>
+            </select>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding-top:22px;cursor:pointer">
+            <input type="checkbox" name="verify_nominal" checked style="width:auto;margin:0">
+            <span>Verificar ausência de site no Google (gasta +1 crédito por lead sem site)</span>
+          </label>
+        </div>
+
+        <div class="notice">
+          <i class="bi bi-info-circle"></i>
+          <span>Quando a cota da SerpApi atingir o limite ou falhar, o sistema alterna automaticamente para a chave do <strong>Serper.dev</strong> (2.500 buscas grátis) se configurada na aba Integrações.</span>
+        </div>
+
+        <div class="toolbar">
+          <button type="submit" id="searchBtn"><i class="bi bi-search"></i> Pesquisar agora</button>
+          <button type="button" class="secondary" id="copyQuery"><i class="bi bi-clipboard"></i> Copiar parâmetros</button>
+        </div>
+      </form>
+
+      <div id="searchStatus" class="status-box hidden"></div>
+
+      <div class="history-section">
+        <h3><i class="bi bi-clock-history"></i> Pesquisas recentes</h3>
+        <div id="searchHistory" class="history-list muted">Carregando histórico...</div>
+      </div>
+    </section>
+
+    <!-- ABA 3: FUNIL COMERCIAL (KANBAN) -->
+    <section id="pipeline" class="panel hidden">
+      <div class="top">
+        <div>
+          <h2>Funil de vendas</h2>
+          <p class="muted">Arraste os cartões entre as etapas ou utilize o seletor rápido para atualizar o status.</p>
+        </div>
+      </div>
+      <div id="lanes" class="kanban"></div>
+    </section>
+
+    <!-- ABA 4: CONFIGURAÇÕES E INTEGRAÇÕES -->
+    <section id="settings" class="panel hidden">
+      <h2>Integrações, Chaves de API e Cota</h2>
+      <p class="muted">Configure suas chaves abaixo para salvar automaticamente no arquivo <code>.env</code> local sem reiniciar o servidor.</p>
+
+      <form id="settingsForm" class="quota-card">
+        <h3><i class="bi bi-key"></i> Chaves de Provedores de Busca (Fallback Automático)</h3>
+        <div class="fields">
+          <label>Chave SerpApi (250 buscas/mês grátis)
+            <input type="password" name="serpapi_key" id="serpapiInput" placeholder="Cole uma nova SERPAPI_KEY para atualizar...">
+            <small id="serpapiStatus" class="muted"></small>
+          </label>
+          <label>Limite mensal SerpApi
+            <input type="number" name="search_limit" id="serpapiLimitInput" min="1" max="1000" value="250">
+          </label>
+          <label>Chave Serper.dev (2.500 buscas grátis — Fallback)
+            <input type="password" name="serper_key" id="serperInput" placeholder="Cole sua SERPER_API_KEY (serper.dev)...">
+            <small id="serperStatus" class="muted"></small>
+          </label>
+          <label>Limite mensal Serper.dev
+            <input type="number" name="serper_limit" id="serperLimitInput" min="1" max="5000" value="2500">
+          </label>
+          <label>Modelo IA Local (Ollama)
+            <input type="text" name="ollama_model" id="ollamaModelInput" value="qwen2.5:3b">
+          </label>
+        </div>
+        <div class="toolbar" style="margin-top:16px">
+          <button type="submit"><i class="bi bi-save"></i> Salvar configurações no .env</button>
+        </div>
+      </form>
+
+      <div class="quota-card">
+        <div class="top">
+          <h3>Consumo mensal de pesquisas</h3>
+          <span id="quotaBadge" class="pill">Consultando...</span>
+        </div>
+        <p id="quota" class="muted">Consultando servidor...</p>
+        <progress id="quotaBar" value="0" max="250"></progress>
+        <p id="quotaSerper" class="muted" style="margin-top:12px"></p>
+        <progress id="quotaSerperBar" value="0" max="2500"></progress>
+      </div>
+
+      <h3>Formato padrão JSON para importação</h3>
+      <pre class="code-block">[{"name":"Clínica Exemplo", "city":"Rio de Janeiro", "phone":"5521999999999", "type":"A verificar", "score":7, "status":"Novo"}]</pre>
+      <button class="secondary" id="demo"><i class="bi bi-magic"></i> Carregar exemplos fictícios</button>
+    </section>
+  </main>
+
+  <footer>
+    LeadFinder V4.2 · Enriquecimento de Linktree/Sites, Auditoria em Lote, Protótipos de Alta Conversão e Prospecção Assistida.
+  </footer>
+
+  <!-- MODAL 1: FICHA DO LEAD (COM ABAS INTERNAS) -->
+  <dialog id="editor">
+    <form id="editForm">
+      <div class="top modal-header">
+        <div>
+          <h2 id="editorTitle">Ficha do lead</h2>
+          <p class="muted">Revise os dados, rode a auditoria técnica e personalize a abordagem.</p>
+        </div>
+        <button type="button" class="secondary icon-only" id="close" title="Fechar"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="modal-tabs" id="modalTabs">
+        <button type="button" class="active" data-mtab="tab-contact"><i class="bi bi-person-vcard"></i> Dados &amp; Contato</button>
+        <button type="button" data-mtab="tab-audit"><i class="bi bi-cpu"></i> Diagnóstico &amp; Mensagem</button>
+        <button type="button" data-mtab="tab-notes"><i class="bi bi-journal-text"></i> Escopo &amp; Histórico</button>
+      </div>
+
+      <div id="tab-contact" class="modal-pane">
+        <div class="fields" id="fieldsContact"></div>
+      </div>
+
+      <div id="tab-audit" class="modal-pane hidden">
+        <div class="audit-banner">
+          <div>
+            <strong>Auditoria &amp; Enriquecimento (HTML + Linktree + PageSpeed + Ollama)</strong>
+            <p class="muted">Extrai WhatsApp/e-mail escondidos, testa PageSpeed Mobile e gera mensagem persuasiva.</p>
+          </div>
+          <div class="audit-actions">
+            <button type="button" id="analyzeLead"><i class="bi bi-stars"></i> Analisar e gerar mensagem</button>
+            <button type="button" class="secondary" id="auditSite"><i class="bi bi-speedometer2"></i> Abrir PageSpeed</button>
+          </div>
+        </div>
+        <p id="analysisProgress" role="status" class="status-inline"></p>
+        <div class="fields" id="fieldsAudit"></div>
+      </div>
+
+      <div id="tab-notes" class="modal-pane hidden">
+        <div class="fields" id="fieldsNotes"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="toolbar">
+          <button type="submit"><i class="bi bi-check2-circle"></i> Salvar lead</button>
+          <button type="button" class="secondary" id="toneButton"><i class="bi bi-chat-quote"></i> 4 abordagens</button>
+          <button type="button" class="secondary" id="salesButton"><i class="bi bi-file-earmark-richtext"></i> Proposta e demo</button>
+          <button type="button" class="secondary" id="copyMessage"><i class="bi bi-clipboard"></i> Copiar msg</button>
+          <button type="button" class="secondary" id="openWA"><i class="bi bi-whatsapp"></i> WhatsApp</button>
+        </div>
+        <button type="button" class="danger" id="delete"><i class="bi bi-trash"></i> Excluir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 2: ESCOLHER TOM DE ABORDAGEM -->
+  <dialog id="toneDialog">
+    <div class="top modal-header">
+      <div>
+        <h2>Modelos de abordagem persuasiva</h2>
+        <p class="muted">Escolha uma variação adaptada ao cenário do cliente (sem site, só Linktree ou site para melhorar).</p>
+      </div>
+      <button type="button" class="secondary icon-only" id="toneClose"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="toneOptions"></div>
+  </dialog>
+
+  <!-- MODAL 3: PROPOSTA COMERCIAL E DEMONSTRAÇÃO -->
+  <dialog id="salesDialog">
+    <div class="top modal-header">
+      <div>
+        <h2>Proposta comercial &amp; Protótipo de Site</h2>
+        <p id="salesName" class="muted"></p>
+      </div>
+      <button type="button" class="secondary icon-only" id="salesClose"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <form id="salesForm">
+      <h3><i class="bi bi-calculator"></i> Calculadora de Orçamento</h3>
+      <div class="fields">
+        <label>Sua agência / consultoria<input name="agency" placeholder="Ex: YanDev Soluções Digitais"></label>
+        <label>Projeto base (R$)<input type="number" min="0" step="0.01" name="base"></label>
+        <label>Páginas (5 incluídas)<input type="number" min="1" max="30" name="pages"></label>
+        <label>SEO adicional (R$)<input type="number" min="0" step="0.01" name="seo"></label>
+        <label>Sistema de agendamento (R$)<input type="number" min="0" step="0.01" name="booking"></label>
+        <label>Manutenção mensal (R$)<input type="number" min="0" step="0.01" name="maintenance"></label>
+        <label>Entrada (%)<input type="number" min="0" max="100" name="deposit"></label>
+        <label>Prazo de entrega<input name="deadline"></label>
+        <label class="wide">Escopo detalhado<textarea name="scope"></textarea></label>
+      </div>
+
+      <div class="quote-summary">
+        <div>
+          <span class="muted">Investimento total estimado</span>
+          <strong id="quoteTotal">R$ 0,00</strong>
+          <p id="quoteBreakdown" class="muted"></p>
+        </div>
+        <div class="toolbar">
+          <button type="button" id="previewQuote"><i class="bi bi-eye"></i> Visualizar / PDF</button>
+          <button type="button" class="secondary" id="downloadQuote"><i class="bi bi-download"></i> Baixar HTML</button>
+        </div>
+      </div>
+
+      <h3><i class="bi bi-layout-text-window-reverse"></i> Protótipo de Website de Alta Conversão (Demonstração)</h3>
+      <div class="fields">
+        <label>Segmento adaptado<input name="segment"></label>
+        <label>Paleta visual
+          <select name="theme">
+            <option value="sage">Verde Sálvia (Saúde / Bem-estar)</option>
+            <option value="blue">Azul Clínico (Corporativo / Médico)</option>
+            <option value="sand">Areia Premium (Estética / Arquitetura)</option>
+            <option value="dark">Azul Executivo (Jurídico / Consultoria)</option>
+          </select>
+        </label>
+        <label class="wide">Headline principal<input name="headline"></label>
+        <label class="wide">Subtítulo / Promessa de valor<input name="subheadline"></label>
+        <label class="wide">Serviços sugeridos (um por linha)<textarea name="services"></textarea></label>
+      </div>
+
+      <div class="modal-footer">
+        <div class="toolbar">
+          <button type="button" id="previewDemo"><i class="bi bi-laptop"></i> Visualizar Protótipo</button>
+          <button type="button" class="secondary" id="downloadDemo"><i class="bi bi-download"></i> Baixar Demo HTML</button>
+        </div>
+        <button type="submit" class="secondary"><i class="bi bi-save"></i> Salvar no lead</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

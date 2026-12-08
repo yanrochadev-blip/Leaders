@@ -1,0 +1,59 @@
+LEADFINDER 3.0 — INSTALAÇÃO GRATUITA NO WINDOWS
+
+1. Extraia todo o ZIP para uma pasta, por exemplo C:\LeadFinder3.
+2. Instale Python 3.10 ou superior em https://www.python.org/downloads/windows/.
+   Marque Add Python to PATH durante a instalação. Não há dependências pip.
+   Abra o Prompt de Comando e teste: python --version (ou py --version).
+3. Crie uma conta GRATUITA em https://serpapi.com/ e obtenha a chave no painel.
+   Confira https://serpapi.com/pricing e não contrate plano pago nem ative recargas.
+   O plano consultado oferece 250 pesquisas/mês. A franquia pode mudar.
+4. Clique CONFIGURAR.bat e preencha SERPAPI_KEY= com a chave. Salve e feche.
+   SEARCH_LIMIT=200 limita tentativas no mês civil local (margem de 50).
+   Ajuste para menos se usar a chave fora do sistema. Não é o saldo real da conta.
+   O contador reserva uma tentativa antes de consultar, inclusive se houver erro.
+5. Instale Ollama em https://ollama.com/download/windows e abra o programa.
+   No Prompt de Comando, execute: ollama pull qwen2.5:3b
+   Depois teste: ollama run qwen2.5:3b
+   Digite uma pergunta e /bye para sair da conversa. O serviço deve continuar ativo.
+   Se o PC tiver pouca memória, tente ollama pull qwen2.5:1.5b e altere OLLAMA_MODEL.
+   Se não quiser IA, altere USE_OLLAMA=0. O sistema funciona com sugestões básicas.
+   Não selecione modelos cloud; use os modelos locais indicados.
+6. Clique INICIAR.bat. Mantenha a janela aberta e acesse http://127.0.0.1:8765.
+   Se alterar .env, feche o servidor e inicie novamente. Para parar, Ctrl+C.
+7. Abra Integrações: confira o contador de pesquisas. Carregue exemplos fictícios
+   apenas para testar a interface; exclua-os depois.
+8. Nova pesquisa: Psicologia / Rio de Janeiro / 5 a 10 / fonte desejada.
+   Google Maps: empresas listadas; Google patrocinados: campo de anúncios retornado
+   pelo provedor; Instagram público: perfis indexados pelo Google, não acesso direto.
+   Cada página e busca nominal consome uma tentativa. Resultados podem ser menores.
+9. Revise cada ficha, identidade, endereço, contatos, fontes e existência de site.
+   A ausência de domínio nos resultados não prova ausência de site. A verificar
+   significa inconclusivo. Site com melhorias significa candidato a auditoria.
+   O botão Testar site abre a ferramenta gratuita PageSpeed no navegador; anote
+   resultados na ficha. Não é auditoria automática. Gerar análise local usa Ollama.
+   A IA pode errar; confira tudo antes de salvar ou enviar. Não há promessa de pacientes.
+10. Para WhatsApp comum, preencha telefone público profissional e mensagem;
+    marque Contato autorizado? Sim somente se realmente houver permissão. Salve.
+    Abra a conversa pelo botão e revise antes de enviar. Sem disparos automáticos.
+    Respeite regras do canal, LGPD e recusas. Não colete dados de pacientes.
+11. Funil comercial: atualize o status após cada conversa. Exporte backup JSON.
+    CSV/JSON podem ser importados. Para XLSX antigo, abra no Excel ou LibreOffice
+    e salve como CSV UTF-8. Não há importação direta XLSX nesta versão.
+12. Banco leads.sqlite3 é criado na pasta. Para backup, pare o servidor e copie
+    esse arquivo. Para migrar da v2, copie o banco antigo (com servidor parado)
+    para a pasta v3; não sobrescreva um banco que já contém registros úteis.
+
+CUSTOS: Python, SQLite, Ollama local, interface e PageSpeed web não exigem assinatura.
+SerpApi precisa ficar no plano gratuito. Não há OpenAI API nem Google Places API
+pagas no código. Internet, energia e hardware não estão incluídos no custo zero.
+O limite local não controla outras instalações, outras chaves ou uso fora do app.
+O serviço é local, para um operador: não publique a porta 8765 na internet.
+
+ERROS COMUNS
+- Python não reconhecido: reinstale com PATH ou use py -3 server.py.
+- Porta em uso: feche a instância anterior do LeadFinder.
+- SerpApi: confira chave, cota e plano no painel. A pesquisa pode preservar parciais.
+- Ollama: abra o aplicativo, confira ollama list e o nome do modelo no .env.
+- Pesquisa lenta: reduza a quantidade ou desative USE_OLLAMA para pesquisa inicial.
+- Não encontrou 30 leads: a fonte pode ter poucos resultados; varie bairros e termos.
+- Não abra index.html diretamente; use o endereço local do servidor.
